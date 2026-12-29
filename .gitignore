@@ -1,0 +1,28 @@
+# Sources téléchargées par tools/make_media.py (Pexels, Mixkit)
+.media-cache/
+
+# Copie générée pour Netlify par tools/deploy.py
+dist/
+
+# Captures de contrôle et maquettes
+_review/
+portfolio/
+_og.html
+
+# Netlify : identifiant du site et dossier local
+.netlify-site
+.netlify/
+
+# Secrets et environnements
+.env
+.env.*
+
+# Python
+__pycache__/
+*.py[cod]
+
+# Divers
+*.log
+.DS_Store
+Thumbs.db
+node_modules/

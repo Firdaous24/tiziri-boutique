@@ -1,0 +1,10 @@
+# Netlify configuration (Git-based deploys).
+# tools/deploy.py rebuilds the pages with Netlify's own URL ($URL) and copies only the
+# public files into dist/, together with the _headers file (cache + security headers).
+# API deploys: run `python tools/deploy.py --deploy` locally (it uploads dist/).
+[build]
+  publish = "dist"
+  command = "SITE_URL=$URL python3 tools/deploy.py"
+
+[build.environment]
+  PYTHON_VERSION = "3.11"

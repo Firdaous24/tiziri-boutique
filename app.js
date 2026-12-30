@@ -1,5 +1,5 @@
 /* Tiziri: shared behaviour for every page (vanilla JS, no dependencies).
-   Header (mega menu, live search), menu, reveals, hero video, horizontal collection, cart drawer
+   Header (mega menu, live search), menu, reveals, horizontal collection, cart drawer
    (look discount, add-to-cart animation), wishlist, quick view, colour swatches, recently viewed,
    shop filters, search results, product page (gallery, size advisor, back-in-stock alert, sticky bar,
    complete-the-look, reviews), lookbook hotspots, welcome pop-up, forms (demo: nothing is sent unless
@@ -305,51 +305,6 @@
     });
   }
 
-  /* ---------- Hero video: desktop only, never with reduced motion or Save-Data ---------- */
-  const heroMedia = $('[data-hero-media]');
-  const videoToggle = $('[data-video-toggle]');
-  if (heroMedia && (heroMedia.dataset.videoWebm || heroMedia.dataset.videoMp4)) {
-    const saveData = navigator.connection && navigator.connection.saveData;
-    const wide = window.matchMedia('(min-width: 768px)').matches;
-    if (wide && !prefersReduced() && !saveData) {
-      // Created after the load event, so the poster image (LCP) and the page come first.
-      let video = null;
-      let userPaused = false;
-      const play = () => { if (!video) return; const p = video.play(); if (p && p.catch) p.catch(() => {}); };
-      const start = () => {
-        video = el('video', 'hero-video');
-        video.muted = true; video.loop = true; video.playsInline = true;
-        video.setAttribute('muted', ''); video.setAttribute('playsinline', '');
-        video.setAttribute('aria-hidden', 'true'); video.tabIndex = -1;
-        video.preload = 'auto';
-        [['videoWebm', 'video/webm'], ['videoMp4', 'video/mp4']].forEach(([k, type]) => {
-          if (!heroMedia.dataset[k]) return;
-          const s = el('source');
-          s.src = heroMedia.dataset[k]; s.type = type;
-          video.appendChild(s);
-        });
-        video.addEventListener('playing', () => { video.classList.add('is-playing'); if (videoToggle) videoToggle.hidden = false; }, { once: true });
-        heroMedia.appendChild(video);
-        play();
-        if ('IntersectionObserver' in window) {
-          new IntersectionObserver(([e]) => {
-            if (e.isIntersecting && !userPaused) play(); else video.pause();
-          }, { threshold: 0.1 }).observe(video);
-        }
-      };
-      if (document.readyState === 'complete') setTimeout(start, 300);
-      else window.addEventListener('load', () => setTimeout(start, 300), { once: true });
-      if (videoToggle) {
-        videoToggle.addEventListener('click', () => {
-          if (!video) return;
-          userPaused = !video.paused;
-          if (userPaused) video.pause(); else play();
-          videoToggle.setAttribute('aria-pressed', String(userPaused));
-          videoToggle.setAttribute('aria-label', userPaused ? 'Lire la vidéo' : 'Mettre la vidéo en pause');
-        });
-      }
-    }
-  }
   const heroScroll = $('.hero-scroll');
   if (heroScroll) {
     heroScroll.addEventListener('click', (e) => {

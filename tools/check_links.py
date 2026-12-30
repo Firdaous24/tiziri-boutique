@@ -29,7 +29,7 @@ class Page(HTMLParser):
             self.h1 += 1
         if tag == 'img' and 'alt' not in a:
             self.imgs_no_alt += 1
-        for k in ('href', 'src', 'data-full', 'data-src-webm', 'data-src-mp4', 'data-img', 'data-url', 'poster',
+        for k in ('href', 'src', 'data-full', 'data-img', 'data-url',
                   'data-src1', 'data-src2', 'data-thumb', 'data-catalog'):
             if a.get(k) and not (k == 'data-thumb' and a[k].isdigit()):   # gallery thumbs use data-thumb for an index
                 self.refs.append(a[k])

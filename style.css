@@ -202,11 +202,9 @@ html.menu-open { overflow: hidden; }
 /* ---------- Hero ---------- */
 .hero { position: relative; height: calc(100svh - var(--ah)); min-height: 600px; max-height: 1100px; color: var(--ivory); overflow: hidden; background: #2a241e; isolation: isolate; }
 .hero-media, .hero-media picture { position: absolute; inset: 0; }
-.hero-media img, .hero-video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
-.hero-poster { animation: heroZoom 14s var(--ease) both; }
+.hero-media img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.hero-photo { animation: heroZoom 14s var(--ease) both; }
 @keyframes heroZoom { from { transform: scale(1.12); } to { transform: scale(1); } }
-.hero-video { opacity: 0; transition: opacity 1.6s var(--ease); }
-.hero-video.is-playing { opacity: 1; }
 .hero-shade { position: absolute; inset: 0; background:
   linear-gradient(180deg, rgba(12, 10, 8, .42) 0%, rgba(12, 10, 8, 0) 24%),
   linear-gradient(0deg, rgba(12, 10, 8, .62) 0%, rgba(12, 10, 8, .18) 42%, rgba(12, 10, 8, 0) 62%); }
@@ -221,11 +219,6 @@ html.menu-open { overflow: hidden; }
 .hero-scroll i { position: relative; width: 1px; height: 64px; background: rgba(246, 241, 233, .3); overflow: hidden; }
 .hero-scroll i::after { content: ''; position: absolute; left: 0; top: 0; width: 1px; height: 50%; background: var(--ivory); animation: scrollLine 2.2s var(--ease-io) infinite; }
 @keyframes scrollLine { from { transform: translateY(-100%); } to { transform: translateY(200%); } }
-.hero-toggle { position: absolute; right: var(--pad); top: calc(var(--hh) + 24px); width: 40px; height: 40px; border-radius: 50%; display: grid; place-items: center; border: 1px solid rgba(246, 241, 233, .45); color: var(--ivory); transition: background .3s; }
-.hero-toggle:hover { background: rgba(246, 241, 233, .15); }
-.hero-toggle .icon { width: 16px; height: 16px; }
-.hero-toggle .i-play, .hero-toggle[aria-pressed="true"] .i-pause { display: none; }
-.hero-toggle[aria-pressed="true"] .i-play { display: block; }
 
 /* ---------- Manifesto ---------- */
 .manifesto-inner { max-width: 1120px; text-align: center; display: flex; flex-direction: column; align-items: center; }
@@ -1542,7 +1535,7 @@ html.js .j-card:hover .j-media.is-in img, .j-card:hover .j-media img { transform
   html.js .img-reveal img { transform: none; }
   html.js .split-scroll .sw-word { --o: 1; }
   .mq-track { animation: none; }
-  .hero-poster, .lb-hero-img { animation: none; }
+  .hero-photo, .lb-hero-img { animation: none; }
   .hero-scroll i::after { animation: none; }
   .spot-dot span::after, .is-current .tl-dot::after, .mega.is-open, .spot-pop, .hdr-bag.is-bumping .icon { animation: none; }
   .search, .sticky-atc { transition: none; }

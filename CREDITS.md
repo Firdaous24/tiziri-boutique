@@ -1,13 +1,6 @@
 # Credits
 
-Every photo and video clip is free stock media used under its library licence. Files were cropped, resized, colour-graded (video), recoloured (product colour variants) and re-encoded by `tools/make_media.py`. No brand logo is visible in the selected images.
-
-## Video (Mixkit Stock Video Free License — https://mixkit.co/license/#videoFree)
-
-`assets/video/hero.mp4`, `hero.webm` and `assets/media/hero-poster-*.webp` combine:
-
-- Woman in a long-sleeved white gown walking through an arched interior (back view) — Mixkit clip 41512 — https://mixkit.co/free-stock-video/a-woman-walking-through-a-vintage-house-corridor-41512/
-- Satin fabric moving slowly (graded to champagne) — Mixkit clip 40225 — https://mixkit.co/free-stock-video/bright-gray-fabric-texture-40225/
+Every photo is free stock media used under the Pexels License. Files were cropped, resized, recoloured (product colour variants) and re-encoded by `tools/make_media.py`. No brand logo is visible in the selected images.
 
 ## Photos (Pexels License — https://www.pexels.com/license/)
 

@@ -414,9 +414,8 @@ def largest(name):
     return variants(name)[-1][2]
 
 
-HERO_POSTER = 'hero-poster'
-HERO_MOBILE = 'lb-porte'
-HERO_VIDEO = [(f, t) for f, t in [('assets/video/hero.webm', 'video/webm'), ('assets/video/hero.mp4', 'video/mp4')] if (ROOT / f).exists()]
+HERO_IMAGE = 'lb-desert-walk'   # homepage photo on screens of 768 px and more (Pexels, see CREDITS.md)
+HERO_MOBILE = 'lb-porte'        # homepage photo on phones
 SHARE_IMAGE = 'assets/og-image.jpg'
 
 # ---------------------------------------------------------------------------
@@ -1086,9 +1085,6 @@ INSTA = [('detail-broderie', 'Manche brodée d’une abaya indigo'), ('rack-mini
 
 
 def build_index():
-    # The <video> is created by app.js (desktop only, never with reduced motion or Save-Data): an empty
-    # video element in the HTML holds back the page's load event in WebKit.
-    video_data = ''.join(f' data-video-{t.split("/")[1]}="{f}"' for f, t in HERO_VIDEO)
     new = [p for p in PRODUCTS if p['new']]
     best = [BY_SLUG[s] for s in ('abaya-perle', 'robe-celeste', 'kimono-sable', 'ensemble-cape')]
     hcards = ''.join(
@@ -1107,10 +1103,10 @@ def build_index():
                     for img, alt in INSTA)
     title = split_words('L’élégance *au* *clair* *de* *lune.*')
     body = f'''<section class="hero" aria-label="Nouvelle collection">
-  <div class="hero-media" aria-hidden="true" data-hero-media{video_data}>
+  <div class="hero-media" aria-hidden="true">
     <picture>
       <source media="(max-width: 767px)" srcset="{srcset(HERO_MOBILE)}" sizes="100vw">
-      {picture(HERO_POSTER, '', '100vw', 'hero-poster', lazy=False, priority=True)}
+      {picture(HERO_IMAGE, '', '100vw', 'hero-photo', lazy=False, priority=True)}
     </picture>
   </div>
   <div class="hero-shade" aria-hidden="true"></div>
@@ -1122,7 +1118,6 @@ def build_index():
       <a class="btn btn-light" href="boutique.html">Découvrir la collection {icon('arrow')}</a>
     </div>
   </div>
-  <button class="hero-toggle anim anim-4" type="button" data-video-toggle hidden aria-label="Mettre la vidéo en pause">{icon('pause', 'icon i-pause')}{icon('play', 'icon i-play')}</button>
   <a class="hero-scroll anim anim-4" href="#manifeste" aria-label="Défiler vers la suite"><span>Défiler</span><i aria-hidden="true"></i></a>
 </section>
 
@@ -1199,7 +1194,7 @@ def build_index():
     }
     ld = '\n<script type="application/ld+json">' + json.dumps(org, ensure_ascii=False) + '</script>'
     write('index', 'Accueil', f'{SITE_NAME}, mode féminine et modest fashion à Casablanca : abayas, robes, kimonos, ensembles et accessoires. Livraison partout au Maroc, paiement à la livraison.',
-          body, preload=[(HERO_POSTER, '(min-width: 768px)', '100vw'), (HERO_MOBILE, '(max-width: 767px)', '100vw')], extra_head=ld, overlay=True, active='index')
+          body, preload=[(HERO_IMAGE, '(min-width: 768px)', '100vw'), (HERO_MOBILE, '(max-width: 767px)', '100vw')], extra_head=ld, overlay=True, active='index')
 
 
 def build_boutique():
@@ -2219,7 +2214,7 @@ def build_mentions():
         ('commandes', 'Commandes', f'Les commandes passées sur le site ou via WhatsApp sont livrées partout au Maroc ({zones_text()} ; offerte dès {mad(FREE_SHIPPING_FROM)}) ou retirées en boutique. Aucun paiement n’est demandé en ligne : le règlement se fait à la livraison. Ce site étant un projet concept, aucune commande n’est transmise ni expédiée.'),
         ('donnees', 'Données personnelles', 'Site de démonstration : les formulaires (commande, contact, lettre d’information, avis, alerte de retour en stock) n’envoient rien. Ce que vous y saisissez reste dans votre navigateur et n’est transmis à personne.'),
         ('cookies', 'Cookies et stockage', 'Le site ne dépose aucun cookie et ne charge aucun outil de mesure d’audience. Votre panier, vos favoris, les pièces vues récemment, votre code promo et l’historique de vos commandes (pour le suivi de démonstration) sont gardés dans votre navigateur (localStorage) et ne quittent jamais votre appareil.'),
-        ('medias', 'Polices, icônes et médias', 'Polices Cormorant et Jost (SIL Open Font License), logos WhatsApp et Instagram de Font Awesome Free (CC BY 4.0), photos Pexels et vidéos Mixkit sous leurs licences gratuites. Tout est servi depuis ce site.'),
+        ('medias', 'Polices, icônes et médias', 'Polices Cormorant et Jost (SIL Open Font License), logos WhatsApp et Instagram de Font Awesome Free (CC BY 4.0), photos Pexels sous la licence Pexels. Tout est servi depuis ce site.'),
     ]
     items = ''.join(f'<section class="legal-block reveal" id="{k}"><h2>{h}</h2><p>{t}</p></section>' for k, h, t in blocks)
     body = page_hero([('Accueil', 'index.html'), ('Mentions légales', None)], 'Informations', 'Mentions *légales*',

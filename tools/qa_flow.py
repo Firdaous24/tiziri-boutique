@@ -789,7 +789,7 @@ def robustness_tests(browser, name):
     page.wait_for_timeout(800)
     hidden = page.evaluate("[...document.querySelectorAll('.reveal')].filter(e => getComputedStyle(e).opacity !== '1').length")
     check(hidden == 0, f'{name} reduced motion: content visible without animation ({hidden} hidden)')
-    check(page.evaluate("document.querySelectorAll('.hero-video source').length") == 0, f'{name} reduced motion: hero video not loaded')
+    check(page.evaluate("getComputedStyle(document.querySelector('.hero-photo')).animationName") == 'none', f'{name} reduced motion: hero photo not animated')
     check('is-native' in page.get_attribute('[data-hscroll]', 'class'), f'{name} reduced motion: collection not pinned')
     page.goto(url('produit-robe-lin'), wait_until='load')
     page.click('label.size-opt:has(input[value="M"])')

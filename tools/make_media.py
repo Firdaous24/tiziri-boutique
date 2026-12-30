@@ -1,21 +1,19 @@
-"""Download the free stock media, make the responsive WebP / video files and write CREDITS.md.
+"""Download the free stock photos, make the responsive WebP files and write CREDITS.md.
 
     python tools/make_media.py            # only processes what is missing
     python tools/make_media.py --force    # rebuild every output
 
-Needs Pillow (pip install pillow) and, for the video, ffmpeg on PATH or the
-imageio-ffmpeg package (pip install imageio-ffmpeg), which bundles one.
+Needs Pillow and NumPy (pip install pillow numpy).
 
-Photos come from Pexels (Pexels License) and the hero clips from Mixkit (Mixkit Stock Video
-Free License). Photos are fetched from the public Pexels image CDN by photo id, then cropped
-(aspect ratio, focus point, optional zoom for detail shots) and saved as WebP 480 / 800 / 1200.
+Every photo comes from Pexels and is used under the Pexels License. Photos are fetched from the
+public Pexels image CDN by photo id, then cropped (aspect ratio, focus point, optional zoom for
+detail shots) and saved as WebP 480 / 800 / 1200.
 Add a line to PHOTOS, run the script, then use the name in build.py.
 Colour variants (RECOLORS) are made from a product shot by shifting the hue of the garment
 only: pixels inside a hue band and saturation range, with a feathered mask.
 Downloads are cached in .media-cache/ (not deployed).
 """
 import shutil
-import subprocess
 import sys
 import urllib.request
 from pathlib import Path
@@ -26,7 +24,6 @@ from PIL import Image, ImageFilter, ImageOps
 ROOT = Path(__file__).resolve().parent.parent
 CACHE = ROOT / '.media-cache'
 MEDIA = ROOT / 'assets' / 'media'
-VIDEO = ROOT / 'assets' / 'video'
 WIDTHS = (480, 800, 1200)
 QUALITY = 74
 FORCE = '--force' in sys.argv
@@ -140,15 +137,6 @@ RECOLORS = [
     *[(f'p-etole-olive-{i}', f'p-etole-{i}', _TERRA_OLIVE) for i in (1, 2)],
 ]
 
-# Mixkit clips for the hero film: (clip id, page slug, subject, start s, length s)
-CLIPS = [
-    (41512, 'a-woman-walking-through-a-vintage-house-corridor-41512', 'Woman in a long-sleeved white gown walking through an arched interior (back view)', 6.0, 6.0,
-     'eq=saturation=0.52:contrast=1.04:gamma=1.06,colorchannelmixer=rr=1.02:gg=0.97:bb=0.88'),
-    (40225, 'bright-gray-fabric-texture-40225', 'Satin fabric moving slowly (graded to champagne)', 3.0, 6.0,
-     'hue=s=0,eq=brightness=0.13:contrast=1.1:gamma=1.08,colorchannelmixer=rr=1.03:gg=0.95:bb=0.83'),
-]
-
-
 def fetch(url, dest):
     if dest.exists() and dest.stat().st_size > 0:
         return dest
@@ -252,69 +240,12 @@ def source_crop(name):
     return crop(ImageOps.exif_transpose(Image.open(src)), aspect, focus, zoom)
 
 
-def ffmpeg_exe():
-    exe = shutil.which('ffmpeg')
-    if exe:
-        return exe
-    try:
-        import imageio_ffmpeg
-        return imageio_ffmpeg.get_ffmpeg_exe()
-    except ImportError:
-        sys.exit('ffmpeg not found: install it or run  pip install imageio-ffmpeg')
-
-
-def clip_src(cid):
-    for q in (1080, 720):
-        try:
-            return fetch(f'https://assets.mixkit.co/videos/{cid}/{cid}-{q}.mp4', CACHE / f'clip-{cid}-{q}.mp4')
-        except Exception:
-            continue
-    sys.exit(f'clip {cid} not available')
-
-
-def make_video():
-    mp4, webm = VIDEO / 'hero.mp4', VIDEO / 'hero.webm'
-    ff = ffmpeg_exe()
-    first = clip_src(CLIPS[0][0])
-    # Poster: the graded first frame, so the switch from poster to video is seamless.
-    if FORCE or not (MEDIA / 'hero-poster-1200.webp').exists():
-        png = CACHE / 'hero-poster.png'
-        subprocess.run([ff, '-y', '-v', 'error', '-ss', str(CLIPS[0][3] + 0.05), '-i', str(first), '-frames:v', '1', '-vf', CLIPS[0][5], str(png)], check=True)
-        webp_set(Image.open(png), 'hero-poster')
-    if mp4.exists() and webm.exists() and not FORCE:
-        return
-    VIDEO.mkdir(parents=True, exist_ok=True)
-    inputs, parts = [], []
-    for i, (cid, _slug, _subject, start, length, grade) in enumerate(CLIPS):
-        src = clip_src(cid)
-        inputs += ['-ss', str(start), '-t', str(length), '-i', str(src)]
-        parts.append(f'[{i}:v]scale=1280:720:force_original_aspect_ratio=increase:flags=lanczos,crop=1280:720,fps=24,setsar=1,{grade},format=yuv420p[v{i}]')
-    durations = [c[4] for c in CLIPS]
-    chain, last, offset = [], '[v0]', 0.0
-    for i in range(1, len(CLIPS)):
-        offset += durations[i - 1] - 1.0
-        chain.append(f'{last}[v{i}]xfade=transition=fade:duration=1.0:offset={offset:.2f}[x{i}]')
-        last = f'[x{i}]'
-    graph = ';'.join(parts + chain)
-    common = ['-y', '-v', 'error', *inputs, '-filter_complex', graph, '-map', last, '-an', '-pix_fmt', 'yuv420p']
-    subprocess.run([ff, *common, '-c:v', 'libx264', '-preset', 'slow', '-crf', '23', '-profile:v', 'high',
-                    '-movflags', '+faststart', str(mp4)], check=True)
-    subprocess.run([ff, *common, '-c:v', 'libvpx-vp9', '-b:v', '0', '-crf', '34', '-row-mt', '1',
-                    '-deadline', 'good', '-cpu-used', '2', str(webm)], check=True)
-    for f in (mp4, webm):
-        print(f'  {f.name}: {f.stat().st_size / 1e6:.2f} MB')
-
-
 def write_credits():
     lines = ['# Credits', '',
-             'Every photo and video clip is free stock media used under its library licence. '
-             'Files were cropped, resized, colour-graded (video), recoloured (product colour variants) and re-encoded by `tools/make_media.py`. '
+             'Every photo is free stock media used under the Pexels License. '
+             'Files were cropped, resized, recoloured (product colour variants) and re-encoded by `tools/make_media.py`. '
              'No brand logo is visible in the selected images.', '',
-             '## Video (Mixkit Stock Video Free License — https://mixkit.co/license/#videoFree)', '',
-             '`assets/video/hero.mp4`, `hero.webm` and `assets/media/hero-poster-*.webp` combine:', '']
-    for cid, slug, subject, *_ in CLIPS:
-        lines.append(f'- {subject} — Mixkit clip {cid} — https://mixkit.co/free-stock-video/{slug}/')
-    lines += ['', '## Photos (Pexels License — https://www.pexels.com/license/)', '',
+             '## Photos (Pexels License — https://www.pexels.com/license/)', '',
               'Photographer named where the Pexels listing gave it; otherwise the photo page credits the author.', '']
     seen = {}
     for name, pid, subject, *_ in PHOTOS:
@@ -350,7 +281,6 @@ def main():
         if im.width > max(WIDTHS):
             im = im.resize((max(WIDTHS), round(im.height * max(WIDTHS) / im.width)), Image.LANCZOS)
         webp_set(recolor(im, **params), name)
-    make_video()
     write_credits()
     print('done')
 

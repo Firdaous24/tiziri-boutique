@@ -16,7 +16,7 @@ Site en ligne : https://firdaous24.github.io/tiziri-boutique/
 
 ## Pages
 
-- **Accueil** : vidéo plein écran, collection en défilement horizontal, catégories, lookbook, journal, lettre d'information.
+- **Accueil** : grande photo plein écran, collection en défilement horizontal, catégories, lookbook, journal, lettre d'information.
 - **Boutique** : filtres par catégorie, taille, famille de couleurs, prix et nouveautés, tri ; tout est gardé dans l'URL, sans rechargement.
 - **20 fiches produit** générées à partir d'un seul modèle : galeries par couleur, zoom et visionneuse, guide des tailles, conseiller de taille, stock par taille, « Compléter le look », avis d'exemple, pièces associées.
 - **Lookbook** avec points cliquables sur les photos, **Journal** (3 articles), **La Maison**, **Contact**, **FAQ**.
@@ -43,8 +43,8 @@ Site en ligne : https://firdaous24.github.io/tiziri-boutique/
 
 - HTML, CSS et JavaScript sans framework ni dépendance (`style.css`, `app.js`).
 - Pages générées par un script Python (`build.py`, bibliothèque standard uniquement).
-- Polices Cormorant et Jost auto-hébergées, photos en WebP (480, 800 et 1 200 px), vidéo MP4 et WebM.
-- Outils facultatifs en Python : Pillow et imageio-ffmpeg pour les médias, Playwright pour les captures et les tests.
+- Polices Cormorant et Jost auto-hébergées, photos en WebP (480, 800 et 1 200 px).
+- Outils facultatifs en Python : Pillow et NumPy pour les photos, Playwright pour les captures et les tests.
 - Hébergement statique sur GitHub Pages.
 
 ## Lancer le site en local
@@ -91,9 +91,9 @@ par page.
 | `build.py` | Réglages, catalogue, contenus et génération des pages |
 | `style.css` | Variables de design, composants, pages, points de rupture, mouvements réduits |
 | `app.js` | Comportements : en-tête, recherche, panier, filtres, fiche produit, commande, formulaires… |
-| `assets/media/`, `assets/video/` | Photos WebP et vidéo d'accueil |
+| `assets/media/` | Photos WebP |
 | `assets/fonts/` | Cormorant et Jost, avec leurs licences OFL |
-| `CREDITS.md` | Source et licence de chaque photo et vidéo |
+| `CREDITS.md` | Source et licence de chaque photo |
 | `docs/` | Captures d'écran du README |
 | `tools/` | Scripts de médias, d'icônes, de captures et de contrôle qualité |
 
@@ -115,21 +115,20 @@ et les mouvements réduits. Il échoue si une requête tente d'envoyer quoi que 
 
 Autres scripts :
 
-- `tools/make_media.py` télécharge les photos (Pexels) et les extraits vidéo (Mixkit), les recadre, écrit les WebP, monte la vidéo d'accueil avec ffmpeg et réécrit `CREDITS.md`. Les sources sont gardées dans `.media-cache/`, qui n'est pas versionné.
+- `tools/make_media.py` télécharge les photos (Pexels), les recadre, écrit les WebP, crée les variantes de couleur et réécrit `CREDITS.md`. Les sources sont gardées dans `.media-cache/`, qui n'est pas versionné.
 - `tools/make_icons.py` génère les favicons PNG et l'image de partage `assets/og-image.jpg` (serveur lancé depuis le dossier du projet, sur http://127.0.0.1:8791/).
 - `tools/make_mockups.py` produit les maquettes de présentation (ordinateur et mobile) ; elles utilisent la police Inter (`tools/fonts/`, licence OFL).
 - `tools/deploy.py` et `netlify.toml` permettent aussi un déploiement sur Netlify, facultatif.
 
-Pour les outils : `pip install pillow numpy imageio-ffmpeg playwright` puis `playwright install`.
+Pour les outils : `pip install pillow numpy playwright` puis `playwright install`.
 
-## Photos, vidéos et licences
+## Photos et licences
 
 - Photos : [Pexels](https://www.pexels.com/), sous la [licence Pexels](https://www.pexels.com/license/).
-- Vidéo d'accueil : extraits [Mixkit](https://mixkit.co/), sous la [licence Mixkit Stock Video Free](https://mixkit.co/license/#videoFree).
 - Polices : Cormorant, Jost et Inter, sous licence SIL Open Font License 1.1.
 - Logos WhatsApp et Instagram : Font Awesome Free 6.5.1 (CC BY 4.0).
 
-Les photos et vidéos ont été recadrées, redimensionnées, réencodées et, pour certaines variantes de
-couleur, recolorées. Elles restent soumises à leur licence d'origine et ne sont pas couvertes par le
+Les photos ont été recadrées, redimensionnées, réencodées et, pour certaines variantes de couleur,
+recolorées. Elles restent soumises à leur licence d'origine et ne sont pas couvertes par le
 code de ce dépôt. Les personnes photographiées ne sont pas liées à Tiziri, qui est une marque
 fictive. Le détail, photo par photo, est dans [CREDITS.md](CREDITS.md).

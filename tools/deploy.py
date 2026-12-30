@@ -53,8 +53,6 @@ HEADERS = """# Response headers (Netlify and Cloudflare Pages both read this fil
   Access-Control-Allow-Origin: *
 /assets/media/*
   Cache-Control: public, max-age=2592000
-/assets/video/*
-  Cache-Control: public, max-age=2592000
 /assets/icons/*
   Cache-Control: public, max-age=2592000
 /assets/og-image.jpg
@@ -81,7 +79,7 @@ class Refs(HTMLParser):
 
     def handle_starttag(self, tag, attrs):
         a = dict(attrs)
-        for key in ('href', 'src', 'data-full', 'data-video-mp4', 'data-video-webm', 'data-img', 'content', 'poster',
+        for key in ('href', 'src', 'data-full', 'data-img', 'content',
                     'data-src1', 'data-src2', 'data-thumb', 'data-catalog'):
             if a.get(key) and not (key == 'data-thumb' and a[key].isdigit()):   # gallery thumbs use data-thumb for an index
                 self.refs.add(a[key])

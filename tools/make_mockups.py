@@ -11,7 +11,7 @@ set of mockups looks the same. Layouts, in mockup pixels:
   single window : browser 1360 wide at (120, 56), 42 px bar + 1440×900 page scaled to 1360×850
   window + phone: browser 1040 wide at (86, 155) (page 1040×650), phone 324×673 at (1186, 163)
                   with a 300×649 screen = 35 px status band + 390 px wide page
-Each page waits for web fonts, the images in view, the hero video and every finite CSS
+Each page waits for web fonts, the images in view and every finite CSS
 animation/transition (scroll reveals, drawer slide) before it is captured. The Netlify badge
 is removed, and the welcome pop-up is kept away. Dialogs are opened as a visitor would (hover, click).
 """
@@ -42,10 +42,6 @@ SETTLE_JS = '''async () => {
     (i.complete ? Promise.resolve() : new Promise((r) => { i.addEventListener('load', r, { once: true }); i.addEventListener('error', r, { once: true }); }))
       .then(() => i.decode().catch(() => {})),
     sleep(15000)])));
-  if (document.querySelector('[data-hero-media]') && innerWidth >= 768) {
-    for (let t = 0; t < 120 && !document.querySelector('.hero-video.is-playing'); t++) await sleep(100);
-    await sleep(1800);   // video fade-in
-  }
   for (let round = 0; round < 6; round++) {
     const running = document.getAnimations().filter((a) => {
       const t = a.effect && a.effect.getComputedTiming();
